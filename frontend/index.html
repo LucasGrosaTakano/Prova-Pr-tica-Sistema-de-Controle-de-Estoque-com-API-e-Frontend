@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Menu Principal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1 id="saudacao"></h1>
+  <nav>
+    <a href="cadastro.html">Cadastrar Produto</a> |
+    <a href="estoque.html">Gerir Estoque</a> |
+    <a href="alertas.html">Alertas</a>
+  </nav>
+
+  <button id="sair">Sair</button>
+
+  <script>
+    const nome = localStorage.getItem("usuario");
+    const saudacao = document.getElementById("saudacao");
+
+    if (!nome) {
+      window.location.href = "login.html";
+    } else {
+      saudacao.textContent = `Bem-vindo, ${nome}!`;
+    }
+
+    document.getElementById("sair").addEventListener("click", async () => {
+      try {
+        await fetch("http://localhost:3001/logout", {
+          method: "POST",
+          credentials: "include"
+        });
+      } catch (err) {
+        console.error("Erro ao encerrar sessão:", err);
+      } finally {
+        localStorage.removeItem("usuario");
+        window.location.href = "login.html";
+      }
+    });
+  </script>
+</body>
+</html>

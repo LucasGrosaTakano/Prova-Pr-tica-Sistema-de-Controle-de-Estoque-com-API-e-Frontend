@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Login - Sistema de Estoque</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Login</h1>
+
+  <form id="formLogin">
+    <label for="usuario">Usuário:</label>
+    <input type="text" id="usuario" required>
+
+    <label for="senha">Senha:</label>
+    <input type="password" id="senha" required>
+
+    <button type="submit">Entrar</button>
+  </form>
+
+  <p id="mensagem"></p>
+
+  <script>
+    const form = document.getElementById("formLogin");
+    const msg = document.getElementById("mensagem");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const usuario = document.getElementById("usuario").value.trim();
+      const senha = document.getElementById("senha").value.trim();
+
+      try {
+        const resposta = await fetch("http://localhost:3001/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include", // mantém cookies
+          body: JSON.stringify({ usuario, senha })
+        });
+
+        const dados = await resposta.json();
+
+        if (resposta.ok) {
+          localStorage.setItem("usuario", dados.nome);
+          msg.textContent = `Bem-vindo, ${dados.nome}! Redirecionando...`;
+          setTimeout(() => window.location.href = "index.html", 1500);
+        } else {
+          msg.textContent = dados.message || "Erro no login.";
+        }
+      } catch (err) {
+        console.error(err);
+        msg.textContent = "Erro de conexão com o servidor.";
+      }
+    });
+  </script>
+</body>
+</html>
